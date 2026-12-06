@@ -274,12 +274,20 @@ details.box summary small{font:14px "Noto Sans KR",sans-serif;color:var(--mute)}
           <label class="opt"><input type="radio" name="sMood" value="5"> 😍 최고예요</label>
           <label class="opt"><input type="radio" name="sMood" value="4"> 😊 좋았어요</label>
           <label class="opt"><input type="radio" name="sMood" value="3"> 🙂 괜찮았어요</label>
-          <label class="opt"><input type="radio" name="sMood" value="2"> 😐 아쉬웠어요</label>
+          <label class="opt"><input type="radio" name="sMood" value="2"> 🤔 조금 어려웠어요</label>
+        </div>
+        <label class="f">연수 속도는 어땠나요?</label>
+        <div class="moods" role="radiogroup" aria-label="연수 속도">
+          <label class="opt"><input type="radio" name="sPace" value="빨랐어요"> 🏃 조금 빨랐어요</label>
+          <label class="opt"><input type="radio" name="sPace" value="딱 좋았어요"> 👌 딱 좋았어요</label>
+          <label class="opt"><input type="radio" name="sPace" value="여유 있었어요"> 🐢 여유 있었어요</label>
         </div>
         <label class="f" for="sBest">가장 도움이 된 것</label>
         <input type="text" id="sBest" placeholder="예: 아하 순간을 먼저 생각하는 것">
-        <label class="f" for="sWant">내 수업에 써 보고 싶은 것, 또는 아쉬웠던 점</label>
-        <textarea id="sWant"></textarea>
+        <label class="f" for="sWant">내 수업에 써 보고 싶은 것</label>
+        <input type="text" id="sWant" placeholder="예: 우리 반 분수 수업에 숫자판 앱">
+        <label class="f" for="sNext">다음 연수가 더 좋아지려면? <span class="hint">이런 게 더 있었으면, 이건 더 알고 싶어요. 솔직하게 남겨 주시면 다음 연수에 꼭 반영할게요</span></label>
+        <textarea id="sNext" placeholder="예: 실습 시간이 조금 더 있었으면 좋겠어요 / Canva에서 고치는 방법을 더 알고 싶어요"></textarea>
       </section>
       <p class="err" id="rErr" role="alert"></p>
       <button class="send" type="submit">후기 보내기</button>
@@ -391,7 +399,8 @@ const modal=$('modal');
 $('sf').addEventListener('submit',e=>{
   e.preventDefault();
   const link=$('sLink').value.trim();
-  if(!/^https?:\/\/\S+\.\S+/.test(link)){$('sErr').textContent='앱 링크를 https:// 로 시작하는 주소로 넣어 주세요.';$('sLink').focus();return}
+  const host=(link.match(/^https:\/\/([^\/?#]+)/i)||[])[1]||'';
+  if(!/(^|\.)canva\.(site|com)$/i.test(host)){$('sErr').textContent='Canva에서 게시한 앱 링크(…canva.site)만 올릴 수 있어요. 공유 → 웹사이트로 게시한 주소를 넣어 주세요.';$('sLink').focus();return}
   $('sErr').textContent='';modal.hidden=false;$('yes').focus();
 });
 modal.addEventListener('click',e=>{if(e.target===modal)modal.hidden=true});
@@ -437,9 +446,9 @@ setInterval(()=>{if(document.body.dataset.view==='share'&&!document.hidden)loadC
 
 /* 후기 */
 $('rf').addEventListener('submit',async e=>{e.preventDefault();
-  if(!radio('sMood')&&!$('sBest').value.trim()&&!$('sWant').value.trim()){$('rErr').textContent='한 가지만이라도 남겨 주세요.';return}
+  if(!radio('sMood')&&!radio('sPace')&&!$('sBest').value.trim()&&!$('sWant').value.trim()&&!$('sNext').value.trim()){$('rErr').textContent='한 가지만이라도 남겨 주세요.';return}
   $('rErr').textContent='';
-  const note=await post({type:'review',mood:radio('sMood')||'',best:$('sBest').value.trim(),want:$('sWant').value.trim()});
+  const note=await post({type:'review',mood:radio('sMood')||'',pace:radio('sPace')||'',best:$('sBest').value.trim(),want:$('sWant').value.trim(),next:$('sNext').value.trim()});
   $('rNote').textContent=note||'다음 연수를 더 좋게 만드는 데 쓸게요.';$('revForm').hidden=true;$('rThanks').hidden=false});
 $('yes').addEventListener('click',()=>send(true));
 $('nope').addEventListener('click',()=>send(false));
