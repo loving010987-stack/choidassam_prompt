@@ -196,6 +196,18 @@ details.box summary small{font:14px "Noto Sans KR",sans-serif;color:var(--mute)}
 .gal{margin-top:36px}
 .galhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .galhead h2{font-size:28px;margin:0}
+.gbtn{display:flex;gap:8px;align-items:center}
+.admin-link{background:none;border:0;color:var(--mute);font:14px "Noto Sans KR",sans-serif;text-decoration:underline;min-height:44px;padding:0 6px;cursor:pointer}
+.abar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0;padding:12px 14px;border:2px dashed var(--cor);border-radius:14px;background:var(--card)}
+.abar b{color:var(--cor)}
+.chip.del{border-color:var(--cor);color:var(--cor)}
+.chip.del:disabled{opacity:.45;cursor:not-allowed}
+.adm .card{cursor:pointer;position:relative}
+.adm .card .body i{display:none}
+.card .tick{position:absolute;top:10px;left:10px;width:28px;height:28px;border-radius:8px;border:2px solid #1f2430;background:#fff;display:grid;place-items:center;font-weight:800;color:#fff}
+.card.sel,.card.sel:hover{border-color:var(--cor);box-shadow:0 0 0 3px var(--cor)}
+.card.sel .tick{background:var(--cor);border-color:var(--cor)}
+.adm .card .band{padding-left:48px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:12px}
 .count{font:600 17px "Noto Sans KR",sans-serif;color:var(--cor);margin-left:6px}
 .filt{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
@@ -251,7 +263,12 @@ details.box summary small{font:14px "Noto Sans KR",sans-serif;color:var(--mute)}
     <button class="chip" id="again" type="button">하나 더 올리기</button>
   </div>
   <div class="gal">
-    <div class="galhead"><h2>모아 보기 <span class="count" id="count"></span></h2><button class="chip" id="reload" type="button">새로고침</button></div>
+    <div class="galhead"><h2>모아 보기 <span class="count" id="count"></span></h2><div class="gbtn"><button class="chip" id="reload" type="button">새로고침</button><button class="admin-link" id="adminBtn" type="button">관리</button></div></div>
+    <div class="abar" id="abar" hidden>
+      <b>관리자 모드</b> 지울 카드를 눌러 고르세요.
+      <button class="chip del" id="delBtn" type="button" disabled>선택한 것 지우기</button>
+      <button class="chip" id="adminOff" type="button">관리 끝내기</button>
+    </div>
     <div class="filt" role="radiogroup" aria-label="학교급 걸러 보기">
       <label class="opt"><input type="radio" name="fLevel" value="" checked> 전체</label>
       <label class="opt"><input type="radio" name="fLevel" value="초등"> 초등</label>
@@ -299,6 +316,24 @@ details.box summary small{font:14px "Noto Sans KR",sans-serif;color:var(--mute)}
   </div>
 </section>
 
+<div class="modal" id="pwModal" hidden role="dialog" aria-modal="true" aria-labelledby="pwT">
+  <form class="pop" id="pwForm">
+    <h2 id="pwT">🔒 관리자</h2>
+    <p>비밀번호를 넣으면 올라온 작품을 지울 수 있어요.</p>
+    <input type="password" id="pw" autocomplete="current-password" aria-label="관리자 비밀번호" style="margin-bottom:8px">
+    <p class="err" id="pwErr" role="alert"></p>
+    <button class="send" type="submit">들어가기</button><br>
+    <button class="no" type="button" id="pwCancel">닫기</button>
+  </form>
+</div>
+<div class="modal" id="delModal" hidden role="dialog" aria-modal="true" aria-labelledby="delT">
+  <div class="pop">
+    <h2 id="delT">정말 지울까요?</h2>
+    <p id="delMsg"></p>
+    <button class="send" id="delYes" type="button">네, 지울게요</button><br>
+    <button class="no" type="button" id="delNo">아니요</button>
+  </div>
+</div>
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="popT">
   <div class="pop">
     <h2 id="popT">🌱 나누면 함께 자라요</h2>
@@ -387,7 +422,7 @@ let saved=null;try{saved=JSON.parse(localStorage.getItem('promptMaker')||'null')
 fill(saved||EX.lcm);
 
 /* ② 작품 나누기 — 구글 앱스 스크립트 웹앱 주소를 넣으면 시트로 모여요 */
-const SCRIPT_URL='https://script.google.com/macros/s/AKfycbx3UcC6j520AxUgxC-xr8ZAlIUYVbbXvHQWYbMgZiezFssf_N41rJRUu-JTcRKKm-T23w/exec';
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbyKHWvMoPcCsU8dGTVVB4rJv-OgNaPVEpGQ4fqPxjtvOtMZGDlCPcIBKQ9Z_pKr_wyCnQ/exec';
 function show(view){document.body.dataset.view=view;document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.view===view));
   try{history.replaceState(null,'',view==='make'?location.pathname+location.search:'#'+view)}catch(e){}}
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>show(t.dataset.view)));
@@ -404,7 +439,7 @@ $('sf').addEventListener('submit',e=>{
   $('sErr').textContent='';modal.hidden=false;$('yes').focus();
 });
 modal.addEventListener('click',e=>{if(e.target===modal)modal.hidden=true});
-addEventListener('keydown',e=>{if(e.key==='Escape')modal.hidden=true});
+addEventListener('keydown',e=>{if(e.key==='Escape'){modal.hidden=true;$('pwModal').hidden=true;$('delModal').hidden=true}});
 async function send(ok){
   modal.hidden=true;
   const d={type:'app',link:$('sLink').value.trim(),name:$('sName').value.trim(),level:radio('sLevel')||'',subject:$('sSubj').value.trim(),what:$('sWhat').value.trim(),consent:ok?'예':'아니요'};
@@ -422,10 +457,15 @@ const COL=[[/수학/,'#ffd23f'],[/국어|한문/,'#ff9a7f'],[/영어|외국어|�
 const colorOf=t=>(COL.find(([r])=>r.test(t||''))||[0,'#e9dfc4'])[1];
 let ALL=[];
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
-function drawCards(){const box=$('cards');box.textContent='';
+let ADMIN='';const SEL=new Set();
+function drawCards(){const box=$('cards');box.textContent='';box.classList.toggle('adm',!!ADMIN);
   const f=radio('fLevel')||'';const list=ALL.filter(a=>/^https?:\/\//.test(a.link||'')&&(!f||a.level===f));
   $('count').textContent=ALL.length?`${ALL.length}개`:'';
-  list.forEach(a=>{const c=el('a','card');c.href=a.link;c.target='_blank';c.rel='noopener';c.style.setProperty('--c',colorOf(a.subject));
+  list.forEach(a=>{let c;
+    if(ADMIN){c=el('button','card'+(SEL.has(a.id)?' sel':''));c.type='button';c.setAttribute('aria-pressed',SEL.has(a.id));c.append(el('span','tick',SEL.has(a.id)?'✓':''));
+      c.addEventListener('click',()=>{SEL.has(a.id)?SEL.delete(a.id):SEL.add(a.id);updDel();drawCards()})}
+    else{c=el('a','card');c.href=a.link;c.target='_blank';c.rel='noopener'}
+    c.style.setProperty('--c',colorOf(a.subject));c.style.textAlign='left';c.style.font='inherit';c.style.padding='0';
     const band=el('div','band');band.append(el('strong','',a.subject||'수업 앱'),el('em','',a.level||''));
     const body=el('div','body');body.append(el('b','',a.what||'이름 없는 앱'),el('span','',a.name||'익명'),el('i','','열어 보기 ↗'));
     c.append(band,body);box.append(c)});
@@ -440,6 +480,27 @@ async function loadCards(){
   catch(e){$('galNote').textContent='불러오지 못했어요. 새로고침을 눌러 주세요.'}
   busy=false}
 $('reload').addEventListener('click',loadCards);
+
+/* 관리자: 비밀번호는 시트 스크립트에서 확인해요 */
+const api=q=>fetch(SCRIPT_URL+'?'+q).then(r=>r.json());
+function updDel(){$('delBtn').disabled=!SEL.size;$('delBtn').textContent=SEL.size?`선택한 ${SEL.size}개 지우기`:'선택한 것 지우기'}
+function adminOn(pw){ADMIN=pw;SEL.clear();updDel();$('abar').hidden=false;$('adminBtn').hidden=true;try{sessionStorage.setItem('adm',pw)}catch(e){}drawCards()}
+function adminOff(){ADMIN='';SEL.clear();$('abar').hidden=true;$('adminBtn').hidden=false;try{sessionStorage.removeItem('adm')}catch(e){}drawCards()}
+$('adminBtn').addEventListener('click',()=>{$('pwErr').textContent='';$('pw').value='';$('pwModal').hidden=false;$('pw').focus()});
+$('pwCancel').addEventListener('click',()=>$('pwModal').hidden=true);
+$('pwForm').addEventListener('submit',async e=>{e.preventDefault();const pw=$('pw').value;
+  if(!SCRIPT_URL){$('pwErr').textContent='시트와 연결된 화면에서만 쓸 수 있어요.';return}
+  $('pwErr').textContent='확인 중…';
+  try{const r=await api('admin='+encodeURIComponent(pw)+'&check=1');if(r.ok){$('pwModal').hidden=true;adminOn(pw)}else $('pwErr').textContent='비밀번호가 맞지 않아요.'}
+  catch(err){$('pwErr').textContent='확인하지 못했어요. 잠시 뒤 다시 해 주세요.'}});
+$('adminOff').addEventListener('click',adminOff);
+$('delBtn').addEventListener('click',()=>{$('delMsg').textContent=`고른 ${SEL.size}개가 모아 보기와 시트에서 지워져요. 되돌릴 수 없어요.`;$('delModal').hidden=false});
+$('delNo').addEventListener('click',()=>$('delModal').hidden=true);
+$('delYes').addEventListener('click',async()=>{$('delModal').hidden=true;$('galNote').textContent='지우는 중…';
+  try{const r=await api('admin='+encodeURIComponent(ADMIN)+'&del='+encodeURIComponent([...SEL].join(',')));
+    if(r.ok){SEL.clear();updDel();ALL=[];await loadCards();$('galNote').textContent=`${r.deleted}개를 지웠어요.`}else{$('galNote').textContent='비밀번호가 바뀌었어요. 다시 들어와 주세요.';adminOff()}}
+  catch(err){$('galNote').textContent='지우지 못했어요. 잠시 뒤 다시 해 주세요.'}});
+try{const s=sessionStorage.getItem('adm');if(s&&SCRIPT_URL)adminOn(s)}catch(e){}
 document.querySelectorAll('input[name=fLevel]').forEach(r=>r.addEventListener('change',drawCards));
 loadCards();
 setInterval(()=>{if(document.body.dataset.view==='share'&&!document.hidden)loadCards()},30000);
