@@ -197,9 +197,11 @@ details.box summary small{font:14px "Noto Sans KR",sans-serif;color:var(--mute)}
 .galhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .galhead h2{font-size:28px;margin:0}
 .gbtn{display:flex;gap:8px;align-items:center}
-.admin-link{background:none;border:0;color:var(--mute);font:14px "Noto Sans KR",sans-serif;text-decoration:underline;min-height:44px;padding:0 6px;cursor:pointer}
+.foot{margin-top:72px;padding-top:14px;border-top:1px solid var(--line);text-align:right}
+.admin-link{background:none;border:0;color:var(--mute);opacity:.6;font:13px "Noto Sans KR",sans-serif;text-decoration:underline;min-height:44px;padding:0 6px;cursor:pointer}
 .abar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0;padding:12px 14px;border:2px dashed var(--cor);border-radius:14px;background:var(--card)}
 .abar b{color:var(--cor)}
+.abar[hidden],[hidden]{display:none!important}
 .chip.del{border-color:var(--cor);color:var(--cor)}
 .chip.del:disabled{opacity:.45;cursor:not-allowed}
 .adm .card{cursor:pointer;position:relative}
@@ -263,7 +265,7 @@ details.box summary small{font:14px "Noto Sans KR",sans-serif;color:var(--mute)}
     <button class="chip" id="again" type="button">하나 더 올리기</button>
   </div>
   <div class="gal">
-    <div class="galhead"><h2>모아 보기 <span class="count" id="count"></span></h2><div class="gbtn"><button class="chip" id="reload" type="button">새로고침</button><button class="admin-link" id="adminBtn" type="button">관리</button></div></div>
+    <div class="galhead"><h2>모아 보기 <span class="count" id="count"></span></h2><div class="gbtn"><button class="chip" id="reload" type="button">새로고침</button></div></div>
     <div class="abar" id="abar" hidden>
       <b>관리자 모드</b> 지울 카드를 눌러 고르세요.
       <button class="chip del" id="delBtn" type="button" disabled>선택한 것 지우기</button>
@@ -278,6 +280,7 @@ details.box summary small{font:14px "Noto Sans KR",sans-serif;color:var(--mute)}
     <p class="hint" id="galNote"></p>
     <div class="cards" id="cards"></div>
   </div>
+  <div class="foot"><button class="admin-link" id="adminBtn" type="button">관리자</button></div>
 </section>
 
 <section class="share v-review">
@@ -484,7 +487,7 @@ $('reload').addEventListener('click',loadCards);
 /* 관리자: 비밀번호는 시트 스크립트에서 확인해요 */
 const api=q=>fetch(SCRIPT_URL+'?'+q).then(r=>r.json());
 function updDel(){$('delBtn').disabled=!SEL.size;$('delBtn').textContent=SEL.size?`선택한 ${SEL.size}개 지우기`:'선택한 것 지우기'}
-function adminOn(pw){ADMIN=pw;SEL.clear();updDel();$('abar').hidden=false;$('adminBtn').hidden=true;try{sessionStorage.setItem('adm',pw)}catch(e){}drawCards()}
+function adminOn(pw){ADMIN=pw;SEL.clear();updDel();$('abar').hidden=false;$('adminBtn').hidden=true;$('abar').scrollIntoView({block:'center'});try{sessionStorage.setItem('adm',pw)}catch(e){}drawCards()}
 function adminOff(){ADMIN='';SEL.clear();$('abar').hidden=true;$('adminBtn').hidden=false;try{sessionStorage.removeItem('adm')}catch(e){}drawCards()}
 $('adminBtn').addEventListener('click',()=>{$('pwErr').textContent='';$('pw').value='';$('pwModal').hidden=false;$('pw').focus()});
 $('pwCancel').addEventListener('click',()=>$('pwModal').hidden=true);
