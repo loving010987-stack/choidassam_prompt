@@ -387,7 +387,7 @@ let saved=null;try{saved=JSON.parse(localStorage.getItem('promptMaker')||'null')
 fill(saved||EX.lcm);
 
 /* ② 작품 나누기 — 구글 앱스 스크립트 웹앱 주소를 넣으면 시트로 모여요 */
-const SCRIPT_URL='https://script.google.com/macros/s/AKfycbzstvNKCvk-bxZSYcXHkK3vemHel0X7nJ1M3IW-yjzAzq_laAmbkXDpL5Kd0XXErSoJ8w/exec';
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbx3UcC6j520AxUgxC-xr8ZAlIUYVbbXvHQWYbMgZiezFssf_N41rJRUu-JTcRKKm-T23w/exec';
 function show(view){document.body.dataset.view=view;document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.view===view));
   try{history.replaceState(null,'',view==='make'?location.pathname+location.search:'#'+view)}catch(e){}}
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>show(t.dataset.view)));
